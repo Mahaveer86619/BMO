@@ -17,4 +17,4 @@ TTS==0.22.0
 transformers==4.39.3
 # Kokoro-82M TTS — flow-matching model, CPU-friendly (~0.5–1s per sentence).
 # Uses its own misaki phonemizer for English; no transformers/espeak dependency.
-kokoro
+kokoro==0.9.4
