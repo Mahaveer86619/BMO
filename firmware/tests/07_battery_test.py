@@ -1,5 +1,5 @@
 """
-Stage 1, Step 6 — Battery Voltage Divider (see notes/Hardware.md#Step 6)
+Stage 1, Step 6 — Battery Voltage Divider (see docs/design/Hardware.md#Step 6)
 
 Use GP27, not GP26 (GP26 is reserved for the MAX9814 mic).
 
@@ -7,7 +7,7 @@ Wiring:
   Battery+ -> R1 (100k) -> GP27 (ADC1, pin 32) -> R2 (100k) -> GND
 
 Thresholds below assume a resting/full pack voltage of ~4.2V (true for the corrected
-PARALLEL battery wiring — see notes/Hardware.md#Power Planning). Re-verify against your
+PARALLEL battery wiring — see docs/design/Hardware.md#Power Planning). Re-verify against your
 actual pack with a multimeter once wired.
 
 Run live, Ctrl-C to stop:

@@ -7,23 +7,27 @@ these scripts wrap.
 
 ## One-time setup
 
+From the repo root:
+
 ```bash
-sudo pacman -S --needed uv      # fast Python tool installer/runner
-uv tool install mpremote        # installs `mpremote` onto ~/.local/bin (already on PATH)
+mise install        # installs mpremote (plus uv/go) from the repo's mise.toml
+mpremote version    # sanity check
 ```
 
 Flash MicroPython onto the Pico W once (hold BOOTSEL, plug in USB, drag the `.uf2` from
 https://micropython.org/download/RPI_PICO_W/ onto the mounted drive). After that, all uploads happen over the
 normal USB-serial connection — no BOOTSEL needed again unless you brick the filesystem.
 
-A udev rule already exists at `/etc/udev/rules.d/99-pico.rules` making both the Pico's BOOTSEL and application-mode
-USB IDs world-readable/writable, so no `sudo`/group membership is needed to talk to the board.
+The Makefile connects with `mpremote connect auto` (first USB serial device). If that picks the wrong one —
+usually because VC-02's CH340 is plugged in too — run `make port` to list devices and pass it explicitly:
+`make run PORT=COM5 FILE=...` on Windows, `PORT=/dev/ttyACM0` on Linux. On Linux, a udev rule
+(`/etc/udev/rules.d/99-pico.rules`) avoids needing `sudo`; Windows needs nothing extra.
 
 ## Layout
 
 ```
 firmware/
-  tests/       — standalone bring-up scripts, one per Stage 1 hardware checklist item (see notes/BMO – Full Build Roadmap.md)
+  tests/       — standalone bring-up scripts, one per Stage 1 hardware checklist item (see docs/design/BMO – Full Build Roadmap.md)
   lib/         — shared drivers (e.g. sh1106.py) that need to live on the board's flash to be import-able
   main.py      — the real firmware entry point (not written yet — Stage 3 work, see project root notes)
   wifi_secrets.py  — gitignored; holds SSID/password, imported by scripts that need WiFi
@@ -32,7 +36,7 @@ firmware/
 ## Everyday commands
 
 ```bash
-make -C firmware help                          # list everything
+make -C firmware help                          # list everything (root Makefile has pico-* aliases)
 make -C firmware run FILE=tests/01_oled_test.py  # run a test script live — nothing is saved to flash
 make -C firmware monitor                       # serial REPL / live print() output — Ctrl-] to exit
 make -C firmware ls                            # what's actually on the board right now
@@ -47,14 +51,9 @@ terminal panel, so you never have to leave the editor.
 
 ## `wifi_secrets.py`
 
-Create this file yourself (it's gitignored — don't hardcode credentials into a script that gets committed, unlike
-`hw-test/src/main.c` which currently does):
-
-```python
-SSID = "your-network"
-PASSWORD = "your-password"
-SERVER_HOST = "192.168.1.6"   # your laptop's LAN IP — check with `hostname -I`, changes if your router re-DHCPs it
-```
+Copy `wifi_secrets.example.py` to `wifi_secrets.py` and fill it in. It's gitignored — don't hardcode credentials
+into a script that gets committed. `SERVER_HOST` is the server PC's LAN IP (`ipconfig` on Windows,
+`hostname -I` on Linux); it changes if your router re-DHCPs it.
 
 **Then upload it to the board — this is easy to miss.** `make pico-run FILE=...` only sends the *one*
 script file to the board; it doesn't also send local files that script `import`s. Any test that does
@@ -78,15 +77,18 @@ uv venv
 uv pip install micropython-rp2-stubs
 ```
 
+(`uv` comes from the repo's `mise.toml`.)
+
 Then point Zed's Python LSP at `firmware/.venv` (Zed auto-detects a `.venv` in the project root it's editing, or
 set it explicitly via `pyrightconfig.json` — already added in this directory).
 
 ## Test order (matches [[BMO – Full Build Roadmap]] Stage 1)
 
-1. `01_oled_test.py` — I2C scan + "BMO online" on the display
+0. `00_led_blink_test.py` — onboard LED blink, before any wiring: proves MicroPython is running
+1. `01_oled_test.py` — I2C scan + "BMO online" on the display (`01f_oled_test_loop.py` is the continuously-redrawing variant)
 2. `02_wifi_test.py` — connect to WiFi, print the assigned IP
 3. `03_i2s_tone_test.py` — 440Hz tone out of the MAX98357 + speaker
-4. `04_sound_sensor_test.py` — fallback-trigger digital pin read
+4. `04_sound_sensor_test.py` — fallback-trigger AO threshold read (deprioritized; the DO pin is dead on this unit)
 5. `05_mic_test.py` — MAX9814 ADC baseline + calibration helper
 6. `06_uart_vc02_test.py` — confirm UART bytes arrive from VC-02 on wake phrase
 7. `07_battery_test.py` — voltage divider read + percentage mapping
@@ -99,3 +101,5 @@ Run them in this order as you wire each component — it mirrors the hardware ch
    WiFi wired (not OLED/mic/amp/VC-02) and the server running (`make up` from repo root). This is the first
    real "Pico talks to the laptop" proof — do it before anything more complex, per
    [[BMO – Full Build Roadmap]]'s Stage 2.
+9. `09_health_display.py` — continuous version of 8: polls health every 5s and shows server + Pico uptime on
+   the OLED. Needs the OLED wired too.

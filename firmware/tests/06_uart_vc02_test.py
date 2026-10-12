@@ -1,5 +1,5 @@
 """
-Stage 1, Step 4b — VC-02 UART echo test (see notes/Hardware.md#Step 4)
+Stage 1, Step 4b — VC-02 UART echo test (see docs/design/Hardware.md#Step 4)
 
 IMPORTANT: configure VC-02 first via voice.ai-thinker.com over its own USB-serial (step 4a)
 BEFORE wiring it to the Pico. Wake phrase + hard commands must already be flashed onto

@@ -42,7 +42,7 @@ services:
       # trigger. Enabling it once VC-02 is wired would mean every spoken command
       # also has to repeat this word in the sentence itself ("Lumi, what time is
       # it") on top of VC-02's own wake phrase — VC-02 gating the stream is
-      # supposed to make that redundant, per notes/Software.md's Wake & Hard-
+      # supposed to make that redundant, per docs/design/Software.md's Wake & Hard-
       # Command Logic ("removed, not just relocated").
       WAKE_WORD: ""
       LOG_LEVEL: alerts

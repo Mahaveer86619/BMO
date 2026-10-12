@@ -1,5 +1,5 @@
 """
-Stage 2, Checkpoint A — server reachability (see notes/BMO – Full Build Roadmap.md
+Stage 2, Checkpoint A — server reachability (see docs/design/BMO – Full Build Roadmap.md
 #Stage 2 — Connectivity Checkpoints)
 
 "Proves nothing more than Pico can talk to the laptop — do this before debugging

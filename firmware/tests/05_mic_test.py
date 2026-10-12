@@ -1,5 +1,5 @@
 """
-Stage 1, Step 3 — MAX9814 Microphone / Content Capture (see notes/Hardware.md#Step 3)
+Stage 1, Step 3 — MAX9814 Microphone / Content Capture (see docs/design/Hardware.md#Step 3)
 
 This is the mic that feeds Whisper — not the one VC-02 uses to recognize the wake phrase.
 

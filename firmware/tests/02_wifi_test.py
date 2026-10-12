@@ -1,5 +1,5 @@
 """
-Stage 1, Step 2 — WiFi (see notes/BMO – Full Build Roadmap.md#WiFi Connection)
+Stage 1, Step 2 — WiFi (see docs/design/BMO – Full Build Roadmap.md#WiFi Connection)
 
 Create firmware/wifi_secrets.py first (gitignored):
   SSID = "your-network"

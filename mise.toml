@@ -1,0 +1,7 @@
+[tools]
+go = "1.26"
+uv = "latest"
+"pipx:mpremote" = "latest"
+
+[settings]
+pipx.uvx = true

@@ -1,24 +1,19 @@
 # BMO Pico firmware workflow — MicroPython + mpremote
 #
-# One-time setup:
-#   sudo pacman -S --needed uv     # if not already installed
-#   uv tool install mpremote       # installs `mpremote` onto PATH (~/.local/bin)
+# One-time setup: `mise install` from the repo root (puts mpremote on PATH).
 #
 # Usage (run from repo root or from firmware/):
 #   make -C firmware help
 
-PORT := $(shell ls /dev/ttyACM0 2>/dev/null || ls /dev/ttyUSB0 2>/dev/null)
-
-ifeq ($(PORT),)
-CONNECT :=
-else
+# auto = first USB serial device. Pass PORT=COM5 (Windows) or PORT=/dev/ttyACM0 (Linux)
+# when VC-02's CH340 is also plugged in and auto picks the wrong one.
+PORT ?= auto
 CONNECT := connect $(PORT)
-endif
 
 .PHONY: help port ls monitor run upload put reset hard-reset
 
 help:
-	@echo "make port                                  - show detected Pico serial port"
+	@echo "make port                                  - list serial devices mpremote can see"
 	@echo "make ls                                     - list files currently on the board"
 	@echo "make monitor                                - open serial REPL (Ctrl-] to exit)"
 	@echo "make run FILE=tests/01_oled_test.py         - run a script live, nothing saved to flash"
@@ -28,29 +23,23 @@ help:
 	@echo "make hard-reset                              - hard reset via DTR toggle"
 
 port:
-	@if [ -z "$(PORT)" ]; then \
-		echo "No Pico found on /dev/ttyACM* or /dev/ttyUSB*. Plug it in, or check 'ls /dev/tty*' —"; \
-		echo "if VC-02's own CH340 USB-serial is also plugged in, it usually shows up as ttyUSB*"; \
-		echo "while the Pico is ttyACM* — unplug one if this picks the wrong device."; \
-		exit 1; \
-	fi
-	@echo "$(PORT)"
+	mpremote connect list
 
-ls: port
+ls:
 	mpremote $(CONNECT) fs ls
 
-monitor: port
+monitor:
 	mpremote $(CONNECT) repl
 
-run: port
+run:
 	@if [ -z "$(FILE)" ]; then echo "Usage: make run FILE=tests/01_oled_test.py"; exit 1; fi
 	mpremote $(CONNECT) run $(FILE)
 
-put: port
+put:
 	@if [ -z "$(SRC)" ]; then echo "Usage: make put SRC=lib/sh1106.py [DST=sh1106.py]"; exit 1; fi
 	mpremote $(CONNECT) fs cp $(SRC) :$(if $(DST),$(DST),$(notdir $(SRC)))
 
-upload: port
+upload:
 	@if [ -d lib ] && [ -n "$$(ls -A lib 2>/dev/null)" ]; then \
 		mpremote $(CONNECT) fs cp -r lib :lib; \
 	fi
@@ -60,8 +49,8 @@ upload: port
 		echo "No firmware/main.py yet — nothing to boot into. Use 'make run FILE=...' to try individual test scripts."; \
 	fi
 
-reset: port
+reset:
 	mpremote $(CONNECT) soft-reset
 
-hard-reset: port
+hard-reset:
 	mpremote $(CONNECT) reset

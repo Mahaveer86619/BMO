@@ -1,10 +1,10 @@
 """
-Stage 1 — Sound Sensor / Fallback Trigger (see notes/Hardware.md#Step 2)
+Stage 1 — Sound Sensor / Fallback Trigger (see docs/design/Hardware.md#Step 2)
 
 Not the primary trigger (VC-02 is) — this is the dormant TRIGGER_MODE=fallback path.
 
 DO is dead on this unit — the onboard comparator stays stuck HIGH regardless of the
-trim pot (confirmed on real hardware, see notes/sound_sensor_final.html). Use AO with
+trim pot (confirmed on real hardware, see docs/bringup/sound_sensor_final.html). Use AO with
 a software threshold instead; don't bother wiring DO.
 
 Wiring:

@@ -1,5 +1,5 @@
 """
-Stage 1, Step 5 — MAX98357 I2S Amplifier (see notes/Hardware.md#Step 5)
+Stage 1, Step 5 — MAX98357 I2S Amplifier (see docs/design/Hardware.md#Step 5)
 
 Wiring (needs 5V — VSYS, not 3V3):
   MAX98357 VIN  -> Pico VSYS (pin 39)

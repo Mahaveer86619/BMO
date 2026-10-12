@@ -1,11 +1,11 @@
 """
-Stage 1, Step 1 — OLED Display (see notes/Hardware.md#Step 1)
+Stage 1, Step 1 — OLED Display (see docs/design/Hardware.md#Step 1)
 
 This 1.3" OLED uses an SH1106 controller, not SSD1306 — same I2C address
 (0x3C) and physical footprint, but a different addressing model (132
 internal columns, page-mode-only writes) that an SSD1306 driver
 misinterprets. Confirmed the hard way this session, and previously
-documented in notes/oled_bringup_final.html from the C firmware bring-up —
+documented in docs/bringup/oled_bringup_final.html from the C firmware bring-up —
 check that file's "Root Cause" section if this ever comes up again.
 
 Wiring:
