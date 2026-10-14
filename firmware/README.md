@@ -28,6 +28,7 @@ usually because VC-02's CH340 is plugged in too — run `make port` to list devi
 ```
 firmware/
   tests/       — standalone bring-up scripts, one per Stage 1 hardware checklist item (see docs/design/BMO – Full Build Roadmap.md)
+  tools/       — standalone Git Bash helpers for Windows: pico_check.sh (does the Pico register? blinks the LED if so), usb_watch.sh (logs every USB device plugged in/out)
   lib/         — shared drivers (e.g. sh1106.py) that need to live on the board's flash to be import-able
   main.py      — the real firmware entry point (not written yet — Stage 3 work, see project root notes)
   wifi_secrets.py  — gitignored; holds SSID/password, imported by scripts that need WiFi

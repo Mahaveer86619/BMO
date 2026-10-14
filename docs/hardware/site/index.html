@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111816" media="(prefers-color-scheme: dark)">
+<title>BMO Breadboard Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #eef3f0; --surface: #ffffff; --ink: #18211e; --muted: #5a6964; --line: #d3ddd8; --accent: #13836f;
+  --pcb: #2c6a49; --pcb-ink: #eaf6ef; --hole: #c9d4cf;
+  --w-v5: #d33a2f; --w-v33: #dd8510; --w-gnd: #222a27; --w-i2c: #2a6fd6; --w-i2s: #8650d1;
+  --w-uart: #b38600; --w-ana: #0d8f84; --w-spk: #8a6a55;
+  --done: #1f8a4c; --next: #c2410c; --later: #6b7a75; --fix: #c0262d;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --surface: #1a2421; --ink: #e4ece8; --muted: #9aaba5; --line: #2e3c37; --accent: #5ccfb7;
+  --pcb: #24573c; --pcb-ink: #e6f5ec; --hole: #2a3733;
+  --w-v5: #ff6b5f; --w-v33: #ffad42; --w-gnd: #cfd9d5; --w-i2c: #6ea8ff; --w-i2s: #b78dff;
+  --w-uart: #e7c34d; --w-ana: #3fd3c4; --w-spk: #c9a78f;
+  --done: #4fd08a; --next: #ff8a4c; --later: #93a39d; --fix: #ff6b6b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --surface: #1a2421; --ink: #e4ece8; --muted: #9aaba5; --line: #2e3c37; --accent: #5ccfb7;
+  --pcb: #24573c; --pcb-ink: #e6f5ec; --hole: #2a3733;
+  --w-v5: #ff6b5f; --w-v33: #ffad42; --w-gnd: #cfd9d5; --w-i2c: #6ea8ff; --w-i2s: #b78dff;
+  --w-uart: #e7c34d; --w-ana: #3fd3c4; --w-spk: #c9a78f;
+  --done: #4fd08a; --next: #ff8a4c; --later: #93a39d; --fix: #ff6b6b; color-scheme: dark }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 16px 48px; display: grid; gap: 22px; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 4vw, 36px); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 70ch; margin: 0; }
+.lede strong { color: var(--ink); font-weight: 600; }
+.stamp { font: 500 12px/1 var(--f-mono); color: var(--muted); }
+
+.steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; min-height: 40px; padding: 8px 12px 8px 10px; display: inline-flex; align-items: center; gap: 8px;
+  cursor: pointer; white-space: nowrap; flex: none; }
+.chip:hover { border-color: var(--accent); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--later); flex: none; }
+.dot.done { background: var(--done); } .dot.next { background: var(--next); } .dot.fix { background: var(--fix); }
+.tag { font: 600 10px/1 var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--next); }
+.tag.done { color: var(--done); } .tag.fix { color: var(--fix); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.diagram { display: grid; gap: 8px; }
+.diagram-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.diagram-bar h3 { margin: 0; }
+.btn { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; min-height: 36px; padding: 0 12px; cursor: pointer; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.canvas { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.canvas svg { display: block; width: 100%; min-width: 980px; height: auto; }
+.canvas.fit svg { min-width: 0; }
+.hint { display: none; }
+
+.detail { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.panel { min-width: 0; display: grid; gap: 12px; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 21px; margin: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+h3 { font: 600 11px/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 6px 0 0; }
+.notes { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.notes li::marker { color: var(--accent); }
+.warn { border-left: 3px solid var(--next); padding: 8px 12px; background: color-mix(in srgb, var(--next) 9%, var(--surface)); border-radius: 0 6px 6px 0; }
+.warn.fix { border-left-color: var(--fix); background: color-mix(in srgb, var(--fix) 9%, var(--surface)); }
+.finding { padding: 10px 12px; display: grid; gap: 6px; border-color: color-mix(in srgb, var(--fix) 45%, var(--line)); }
+.finding strong { color: var(--fix); }
+
+.wires { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.wires li { display: grid; grid-template-columns: 18px minmax(0, 1fr) 20px minmax(0, 1fr) 64px; align-items: center; gap: 4px 10px;
+  padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.wires li:last-child { border-bottom: 0; }
+.wires .arrow { color: var(--muted); text-align: center; }
+.wires .pin { font: 600 12px var(--f-mono); text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wires .pin b { color: var(--ink); }
+.sw { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; }
+.legend .sw { margin-right: 8px; }
+
+code { font-family: var(--f-mono); font-size: 13px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+.cmd { font-family: var(--f-mono); font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; overflow-x: auto; white-space: nowrap; }
+.legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: 14px; }
+.legend div { display: flex; align-items: center; }
+.small { font-size: 13px; color: var(--muted); }
+
+.guides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+details.card { padding: 0; }
+details.card > summary { list-style: none; cursor: pointer; padding: 14px 16px; min-height: 48px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; font: 600 16px/1.3 var(--f-display); }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after { content: "+"; font: 500 18px/1 var(--f-mono); color: var(--muted); }
+details.card[open] > summary::after { content: "−"; }
+details.card > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+.guide-body { padding: 0 16px 16px; display: grid; gap: 10px; }
+.guide-body ol, .guide-body ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.qa dt { font-weight: 600; }
+.qa dd { margin: 2px 0 10px; color: var(--muted); }
+.qa dd:last-child { margin-bottom: 0; }
+
+/* svg */
+.wire path.core { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.wire path.halo { fill: none; stroke: var(--surface); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.wire, .mod { transition: opacity .18s ease; }
+.dim .wire:not(.on), .dim .mod:not(.on) { opacity: .13; }
+.wire.on path.core { stroke-width: 3.4; }
+.mod rect.box { fill: var(--surface); stroke: var(--ink); stroke-width: 1.4; }
+.mod.fault rect.box { stroke: var(--fix); stroke-width: 2.2; stroke-dasharray: 6 4; }
+.mod text.t { font: 600 13px var(--f-body); fill: var(--ink); }
+.mod text.s { font: 400 10.5px var(--f-mono); fill: var(--muted); }
+.mod.fault text.s { fill: var(--fix); font-weight: 600; }
+.mod text.p { font: 600 10.5px var(--f-mono); fill: var(--ink); }
+.mod text.p.nc { fill: var(--muted); font-weight: 400; }
+.mod { cursor: pointer; }
+.mod:focus { outline: none; }
+.pico rect.board { fill: var(--pcb); }
+.pico text { font: 500 9.5px var(--f-mono); fill: var(--pcb-ink); }
+.pico text.big { font: 700 13px var(--f-display); }
+.rail-label { font: 600 10.5px var(--f-mono); letter-spacing: .05em; }
+.hole { fill: var(--hole); }
+@media (prefers-reduced-motion: reduce) { .wire, .mod { transition: none; } }
+
+@media (max-width: 980px) {
+  .guides { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  .detail { grid-template-columns: minmax(0, 1fr); }
+}
+/* Phones: steps become a sticky swipeable strip, the step detail comes before the diagram, wire rows stack. */
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .wrap { padding-top: 20px; gap: 16px; }
+  .steps { position: sticky; top: 0; z-index: 5; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -16px; padding: 10px 16px; background: color-mix(in srgb, var(--bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .steps::-webkit-scrollbar { display: none; }
+  .chip { min-height: 44px; font-size: 14px; }
+  .detail { order: 3; }
+  .diagram { order: 4; }
+  .guides { order: 5; }
+  .canvas svg { min-width: 860px; }
+  .hint { display: block; }
+  .wires li { grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-areas: "sw from pin" ". to pin"; padding: 10px 12px; }
+  .wires .sw { grid-area: sw; }
+  .wires .from { grid-area: from; font-weight: 600; }
+  .wires .arrow { display: none; }
+  .wires .to { grid-area: to; color: var(--muted); }
+  .wires .to::before { content: "→ "; }
+  .wires .pin { grid-area: pin; align-self: center; }
+  .legend { grid-template-columns: minmax(0, 1fr); }
+  .cmd { white-space: normal; overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>BMO Breadboard Map</h1>
+    <p class="lede">Every connection between the Pico W and BMO's modules, in the order you wire them. Use the
+      <strong>top rail pair for 5V (VSYS)</strong> and the <strong>bottom pair for 3V3</strong>, and never bridge them.
+      Pick a step to see its wires.</p>
+    <span class="stamp">Updated 15 Oct 2026</span>
+  </header>
+
+  <nav class="steps" id="steps" aria-label="Build steps"></nav>
+
+  <section class="diagram">
+    <div class="diagram-bar">
+      <h3>Wiring diagram</h3>
+      <button class="btn" id="fit" type="button" aria-pressed="false">Fit to screen</button>
+    </div>
+    <div class="canvas card" id="canvas"><svg id="board" viewBox="0 0 1200 860" role="img" aria-label="Wiring diagram: Pico W in the centre, modules on both sides, power rails along the top and bottom"></svg></div>
+    <p class="small hint" style="margin:0">Swipe sideways to pan. Tap a module to jump to its step.</p>
+  </section>
+
+  <section class="detail">
+    <div class="panel" id="detail"></div>
+    <aside class="panel">
+      <h3>Wire colours</h3>
+      <div class="legend" id="legend"></div>
+      <h3>Pico W pin numbers</h3>
+      <p class="small" style="margin:0">Physical pins count from 1 at the top-left (USB end up), down the left side to 20, then up the right side from 21 to 40. GND is pins 3, 8, 13, 18, 23, 28, 33 and 38. Any of them works.</p>
+    </aside>
+  </section>
+
+  <section class="guides">
+    <details class="card" open>
+      <summary>Before you plug in</summary>
+      <div class="guide-body">
+        <ol>
+          <li><strong>Use a data cable.</strong> Many micro-USB cables only charge. If the Pico doesn't show up, try the same cable with a phone first. <code>bash firmware/tools/usb_watch.sh</code> lists every USB device that registers.</li>
+          <li><strong>Check every module for a short</strong> before wiring it. Use the multimeter's 200 Ω setting. With the probe tips touching it reads about 0.8, which is just the leads. VCC to GND should show <code>1</code> (over range). A reading near 0.8 is a short, so don't power that module.</li>
+          <li><strong>Check the empty breadboard too.</strong> The + rail to the − rail should also read <code>1</code>.</li>
+          <li><strong>Unplug USB</strong> before moving any wire.</li>
+        </ol>
+      </div>
+    </details>
+    <details class="card">
+      <summary>Troubleshooting</summary>
+      <div class="guide-body">
+        <dl class="qa">
+          <dt>Pico doesn't show up (no COM port)</dt>
+          <dd>Usually a charge-only cable. Hold BOOTSEL while plugging in. If an <code>RPI-RP2</code> drive appears, the board is alive. Run <code>make pico-port</code> to list ports.</dd>
+          <dt>Windows warns the device "needs more power than the port can provide"</dt>
+          <dd>Something is shorting the 5V rail, and the Pico will drop off USB. Unplug, disconnect each module's VIN one at a time, and measure VIN to GND.</dd>
+          <dt>Test script finishes but the speaker is silent</dt>
+          <dd>The amp has no power (VIN or GND, or a short), a speaker wire is loose, or the header joints are bad.</dd>
+          <dt>Buzzing or noise instead of tones</dt>
+          <dd>An I2S pin is swapped. It should be BCLK=GP10, LRC=GP11, DIN=GP12.</dd>
+          <dt>Need to reinstall MicroPython</dt>
+          <dd>Hold BOOTSEL, plug in, then copy the <code>RPI_PICO_W</code> <code>.uf2</code> from micropython.org onto the <code>RPI-RP2</code> drive. The files on the board survive.</dd>
+        </dl>
+      </div>
+    </details>
+    <details class="card">
+      <summary>Soldering headers</summary>
+      <div class="guide-body">
+        <ul>
+          <li>A good joint is a <strong>small, shiny cone</strong> around the pin. Grey, grainy or balled-up solder is a cold joint.</li>
+          <li>Set the iron to 330–350 °C. Heat the pad and the pin together for 2–3 s, then feed the solder in.</li>
+          <li>Rosin-core wire is usually enough. Soldering paste or "wax" is flux too, but it's often acidic. Use a pinhead's worth, then scrub with 90%+ isopropyl alcohol.</li>
+          <li>Afterwards, check neighbouring pins with the meter. VIN to GND must read <code>1</code> on the 200 setting.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</div>
+
+<script>
+const C = { v5:'--w-v5', v33:'--w-v33', gnd:'--w-gnd', i2c:'--w-i2c', i2s:'--w-i2s', uart:'--w-uart', ana:'--w-ana', spk:'--w-spk' };
+const LEGEND = [['v5','5V / VSYS (red)'],['v33','3V3 (orange)'],['gnd','GND (black)'],['i2c','I2C (blue)'],['i2s','I2S audio (purple)'],['uart','UART (yellow)'],['ana','Analog in (teal)'],['spk','Speaker leads']];
+const RAIL = { v5:{y:50,c:'v5',label:'+5V · VSYS'}, gndT:{y:74,c:'gnd',label:'GND'}, v33:{y:806,c:'v33',label:'+3V3'}, gndB:{y:830,c:'gnd',label:'GND'} };
+
+const PICO = ['', 'GP0','GP1','GND','GP2','GP3','GP4','GP5','GND','GP6','GP7','GP8','GP9','GND','GP10','GP11','GP12','GP13','GND','GP14','GP15',
+  'GP16','GP17','GND','GP18','GP19','GP20','GP21','GND','GP22','RUN','GP26','GP27','AGND','GP28','VREF','3V3','3V3_EN','GND','VSYS','VBUS'];
+const pp = n => ({ x: n <= 20 ? 530 : 670, y: n <= 20 ? 170 + (n - 1) * 26 : 170 + (40 - n) * 26 });
+
+const STATUS_TAG = { done:'Done', next:'Next', fix:'Fix' };
+const STEPS = [
+  { id:'oled', name:'OLED + 3V3 rail', status:'done',
+    notes:['Panel is <strong>SH1106</strong>, not SSD1306. Use <code>lib/sh1106.py</code>.', '<code>i2c.scan()</code> should return <code>[60]</code>. If it\'s empty, drop to 100 kHz and check for a loose jumper.'],
+    test:'make pico-run FILE=tests/01_oled_test.py' },
+  { id:'wifi', name:'Wi-Fi + Checkpoint A', status:'done',
+    notes:['No wiring needed. The radio is on the Pico W.', 'MicroPython 1.24.1 reflashed on 14 Oct. The LED blink passed and VSYS reads <strong>4.98 V</strong> on USB, so the board is healthy.', '<code>09_health_display.py</code> shows server and Pico uptime on the OLED.'],
+    test:'make pico-run FILE=tests/09_health_display.py' },
+  { id:'amp', name:'MAX98357 amp + speaker', status:'fix',
+    finding:'<strong>Amp board shorted.</strong> VIN to GND measures about 0.5 Ω (1.3 on the meter, minus 0.8 for the leads). Windows cut USB power ("needs more power than the port can provide"), the Pico dropped off USB, and the tone test ran but stayed silent. The header joints are cold, and the VIN and GND blobs look bridged.',
+    fix:['Unplug USB and take the amp out of the breadboard.', 'Remove the excess solder on VIN and GND with wick and flux.', 'Reflow all 7 pins with flux at 330–350 °C, then clean with isopropyl alcohol.', 'Measure VIN to GND on the 200 setting. It must show <code>1</code> (over range).', 'If it still reads near 0.8 with clean joints, replace the board. Measure the new one before wiring it.'],
+    notes:['VIN goes on the <strong>5V rail (VSYS)</strong>. On 3V3 it stays silent.', 'Leave GAIN floating (9 dB) and SD unconnected (always on).', 'USB power is enough for this step at the test\'s 25% volume.', 'Buzzing or noise means an I2S pin is swapped: BCLK=GP10, LRC=GP11, DIN=GP12.'],
+    warn:'Keep the amp\'s VIN wire disconnected until VIN to GND reads over range.',
+    test:'make pico-run FILE=tests/03_i2s_tone_test.py', after:'Then Checkpoint B: the Pico fetches a WAV from the server and plays it.' },
+  { id:'mic', name:'MAX9814 mic', status:'next',
+    notes:['You can do this step while the amp is being fixed. It runs on 3V3 and doesn\'t need the amp.', 'This is the content mic that feeds Whisper. It\'s a separate mic from the VC-02\'s.', 'Leave GAIN and AR floating.', 'At silence it reads about 32000–33500. Stuck at 0 or 65535 means a wiring fault.', 'Short-check VDD to GND before wiring it.'],
+    test:'make pico-run FILE=tests/05_mic_test.py', after:'Then Checkpoint C: stream PCM up and listen back to it on the server.' },
+  { id:'vc02', name:'VC-02 wake chip', status:'later',
+    notes:['<strong>Configure it first</strong> over its own USB (CH340) at voice.ai-thinker.com: one wake phrase plus a few hard commands.', 'VCC goes on the <strong>5V rail</strong>. The chip needs ≥3.6V and won\'t boot on 3V3.', 'TX and RX cross: VC-02 TX1 → GP1 and RX1 → GP0, at 115200 baud.', 'Mic and speaker are JST plug-ins. Leave its speaker unplugged in the final build.'],
+    test:'make pico-run FILE=tests/06_uart_vc02_test.py', after:'Then Checkpoint D: the full voice loop, which completes Iteration 1.' },
+  { id:'snd', name:'Sound sensor (optional)', status:'later',
+    notes:['Fallback trigger only. It\'s fine to skip it for now.', 'The DO pin is dead on this unit. Use AO with a software threshold of 500.'],
+    test:'make pico-run FILE=tests/04_sound_sensor_test.py' },
+  { id:'power', name:'Battery, 134N3P, switch', status:'later',
+    notes:['Wire the two 18650s in <strong>parallel</strong> (+ to +, − to −). Never in series.', 'Before the Pico is connected, measure 134N3P OUT: it must read <strong>4.9–5.1V</strong>. If it reads 7V or more, the cells are wired in series.', 'The divider is two 100 kΩ resistors from battery + to GND, with the midpoint on GP27.'],
+    warn:'Don\'t have USB plugged in while the switch is on. Both would then feed VSYS. The Pico datasheet recommends a Schottky diode (e.g. 1N5819) between the external supply and VSYS if you want both connected at once.',
+    test:'make pico-run FILE=tests/07_battery_test.py', after:'Then Checkpoint E: battery percentage over the control channel.' },
+];
+
+// modules: pins {n, e:'L'|'R', i, nc}
+const L = (n, i, nc) => ({ n, e:'R', i, nc });   // left-side module → pins on its right edge
+const R = (n, i, nc) => ({ n, e:'L', i, nc });   // right-side module → pins on its left edge
+const MODS = {
+  vc02: { x:150, y:100, w:150, t:'VC-02 Kit', s:'wake word', step:'vc02', pins:[L('VCC',0),L('GND',1),L('RX1',2),L('TX1',3)] },
+  oled: { x:150, y:260, w:150, t:'1.3" OLED', s:'SH1106 · I2C', step:'oled', pins:[L('SDA',0),L('SCL',1),L('VCC',2),L('GND',3)] },
+  amp:  { x:170, y:430, w:130, t:'MAX98357', s:'SHORT · fix first', step:'amp', fault:true, pins:[L('BCLK',0),L('LRC',1),L('DIN',2),L('GAIN',3,1),L('SD',4,1),L('VIN',5),L('GND',6),R('OUT+',0),R('OUT−',1)] },
+  spk:  { x:40,  y:430, w:90,  t:'Speaker', s:'8Ω 2W', step:'amp', pins:[L('+',0),L('−',1)] },
+  snd:  { x:920, y:230, w:150, t:'Sound sensor', s:'fallback only', step:'snd', pins:[R('AO',0),R('DO',1,1),R('VCC',2),R('GND',3)] },
+  div:  { x:920, y:382, w:150, t:'Battery divider', s:'2 × 100 kΩ', step:'power', pins:[R('OUT',0),R('GND',1),L('IN',0)] },
+  mic:  { x:920, y:490, w:150, t:'MAX9814', s:'content mic', step:'mic', pins:[R('OUT',0),R('GAIN',1,1),R('AR',2,1),R('VDD',3),R('GND',4)] },
+  chg:  { x:930, y:90,  w:100, t:'134N3P', s:'boost/charge', step:'power', pins:[R('OUT−',0),R('OUT+',1),L('BAT−',0),L('BAT+',1)] },
+  sw:   { x:850, y:90,  w:56,  t:'Switch', s:'on/off', step:'power', pins:[R('2',1),L('1',1)] },
+  bat:  { x:1060,y:90,  w:110, t:'2× 18650', s:'parallel', step:'power', pins:[R('−',0),R('+',1)] },
+};
+for (const m of Object.values(MODS)) {
+  const rows = Math.max(...m.pins.map(p => p.i)) + 1;
+  m.h = 36 + rows * 22;
+}
+const pinPos = (mid, name) => {
+  const m = MODS[mid], p = m.pins.find(q => q.n === name);
+  return { x: p.e === 'R' ? m.x + m.w : m.x, y: m.y + 44 + p.i * 22 };
+};
+
+const W = [];
+const toPico = (step, c, mid, pin, n, ch) => {
+  const a = pinPos(mid, pin), b = pp(n);
+  W.push({ step, c, mods:[mid], pts:[[a.x,a.y],[ch,a.y],[ch,b.y],[b.x,b.y]], end:'pin', row:[`${MODS[mid].t} ${pin}`, `${PICO[n]}`, `${n}`] });
+};
+const toRail = (step, c, mid, pin, rail, ch) => {
+  const a = pinPos(mid, pin), y = RAIL[rail].y;
+  W.push({ step, c, mods:[mid], pts:[[a.x,a.y],[ch,a.y],[ch,y]], end:'rail', row:[`${MODS[mid].t} ${pin}`, `${RAIL[rail].label} rail (${y < 400 ? 'top' : 'bottom'})`, '—'] });
+};
+const picoRail = (step, c, n, rail, ch) => {
+  const a = pp(n), y = RAIL[rail].y;
+  W.push({ step, c, mods:[], pts:[[a.x,a.y],[ch,a.y],[ch,y]], end:'rail', row:[`Pico ${PICO[n]}`, `${RAIL[rail].label} rail (${y < 400 ? 'top' : 'bottom'})`, `${n}`] });
+};
+const direct = (step, c, mods, pts, row) => W.push({ step, c, mods, pts, end:'pin', row });
+
+picoRail('oled','v33',36,'v33',730);
+picoRail('oled','gnd',23,'gndB',700);
+toPico('oled','i2c','oled','SDA',6,455);
+toPico('oled','i2c','oled','SCL',7,440);
+toRail('oled','v33','oled','VCC','v33',390);
+toRail('oled','gnd','oled','GND','gndB',375);
+
+picoRail('amp','v5',39,'v5',700);
+picoRail('amp','gnd',38,'gndT',715);
+toPico('amp','i2s','amp','BCLK',14,500);
+toPico('amp','i2s','amp','LRC',15,485);
+toPico('amp','i2s','amp','DIN',16,470);
+toRail('amp','v5','amp','VIN','v5',350);
+toRail('amp','gnd','amp','GND','gndB',312);
+{ const a = pinPos('spk','+'), b = pinPos('amp','OUT+'); direct('amp','spk',['spk','amp'],[[a.x,a.y],[b.x,b.y]],['Speaker +','MAX98357 OUT+','—']); }
+{ const a = pinPos('spk','−'), b = pinPos('amp','OUT−'); direct('amp','spk',['spk','amp'],[[a.x,a.y],[b.x,b.y]],['Speaker −','MAX98357 OUT−','—']); }
+
+toPico('mic','ana','mic','OUT',31,760);
+toRail('mic','v33','mic','VDD','v33',835);
+toRail('mic','gnd','mic','GND','gndB',850);
+
+toRail('vc02','v5','vc02','VCC','v5',320);
+toRail('vc02','gnd','vc02','GND','gndT',335);
+toPico('vc02','uart','vc02','RX1',1,470);
+toPico('vc02','uart','vc02','TX1',2,485);
+
+toPico('snd','ana','snd','AO',34,760);
+toRail('snd','v33','snd','VCC','v33',790);
+toRail('snd','gnd','snd','GND','gndB',805);
+
+toRail('power','gnd','chg','OUT−','gndT',915);
+{ const a = pinPos('chg','OUT+'), b = pinPos('sw','1'); direct('power','v5',['chg','sw'],[[a.x,a.y],[b.x,b.y]],['134N3P OUT+','Switch terminal 1','—']); }
+toRail('power','v5','sw','2','v5',830);
+W[W.length-1].row = ['Switch terminal 2','+5V · VSYS rail (top)','—'];
+{ const a = pinPos('bat','−'), b = pinPos('chg','BAT−'); direct('power','gnd',['bat','chg'],[[a.x,a.y],[b.x,b.y]],['Both 18650 −','134N3P BAT−','—']); }
+{ const a = pinPos('bat','+'), b = pinPos('chg','BAT+'); direct('power','v5',['bat','chg'],[[a.x,a.y],[b.x,b.y]],['Both 18650 +','134N3P BAT+','—']); }
+{ const b = pinPos('div','IN'), x = 1115, y0 = MODS.bat.y + MODS.bat.h; direct('power','v5',['bat','div'],[[x,y0],[x,b.y],[b.x,b.y]],['Battery +','Divider top (100 kΩ)','—']); }
+toPico('power','ana','div','OUT',32,745);
+toRail('power','gnd','div','GND','gndB',820);
+
+// ---------- render ----------
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('board');
+const canvas = document.getElementById('canvas');
+const el = (tag, attrs = {}, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const col = k => `var(${C[k]})`;
+
+const holes = el('g');
+for (let x = 40; x <= 1160; x += 20) for (const y of [38, 62, 86, 794, 818, 842]) el('circle', { cx:x, cy:y, r:1.6, class:'hole' }, holes);
+
+for (const [k, r] of Object.entries(RAIL)) {
+  el('line', { x1:30, x2:1170, y1:r.y, y2:r.y, stroke:col(r.c), 'stroke-width':4, 'stroke-linecap':'round' });
+  const t = el('text', { x:34, y: r.y < 400 ? r.y - 6 : r.y + 16, class:'rail-label', fill:col(r.c) });
+  t.textContent = r.label + (k.startsWith('gnd') ? '  (−)' : '  (+)');
+}
+
+const pico = el('g', { class:'pico' });
+el('rect', { x:551, y:116, width:38, height:20, rx:3, fill:'var(--muted)' }, pico);
+el('text', { x:600, y:130 }, pico).textContent = 'USB';
+el('rect', { x:530, y:140, width:140, height:550, rx:8, class:'board' }, pico);
+const big = el('text', { x:600, y:420, 'text-anchor':'middle', class:'big' }, pico); big.textContent = 'Pico W';
+const usedPins = new Set();
+const wiresG = el('g');
+const modsG = el('g');
+
+W.forEach((w, i) => {
+  const g = el('g', { class:'wire', 'data-step':w.step, 'data-i':i }, wiresG);
+  const d = 'M' + w.pts.map(p => p.join(' ')).join(' L');
+  el('path', { d, class:'halo' }, g);
+  el('path', { d, class:'core', stroke:col(w.c) }, g);
+  const e = w.pts[w.pts.length - 1];
+  el('circle', { cx:e[0], cy:e[1], r:3.6, fill:col(w.c) }, g);
+  const s = w.pts[0];
+  el('circle', { cx:s[0], cy:s[1], r:3, fill:col(w.c) }, g);
+  w.g = g;
+  if (w.row[2] !== '—') usedPins.add(+w.row[2]);
+});
+
+for (let n = 1; n <= 40; n++) {
+  const p = pp(n), left = n <= 20, used = usedPins.has(n);
+  el('circle', { cx:p.x, cy:p.y, r:4, fill: used ? 'var(--pcb-ink)' : 'none', stroke:'var(--pcb-ink)', 'stroke-width':1.2, opacity: used ? 1 : .55 }, pico);
+  const t = el('text', { x: left ? p.x + 10 : p.x - 10, y:p.y + 3.5, 'text-anchor': left ? 'start' : 'end', opacity: used ? 1 : .6 }, pico);
+  t.textContent = left ? `${n} ${PICO[n]}` : `${PICO[n]} ${n}`;
+}
+
+for (const [id, m] of Object.entries(MODS)) {
+  const g = el('g', { class:'mod' + (m.fault ? ' fault' : ''), 'data-mod':id, tabindex:0, role:'button', 'aria-label':`${m.t}: show step` }, modsG);
+  el('rect', { x:m.x, y:m.y, width:m.w, height:m.h, rx:6, class:'box' }, g);
+  el('text', { x:m.x + 8, y:m.y + 17, class:'t' }, g).textContent = m.t;
+  el('text', { x:m.x + 8, y:m.y + 30, class:'s' }, g).textContent = m.s;
+  for (const p of m.pins) {
+    const pos = pinPos(id, p.n), atRight = p.e === 'R';
+    el('circle', { cx:pos.x, cy:pos.y, r:3, fill: p.nc ? 'var(--surface)' : 'var(--ink)', stroke:'var(--ink)', 'stroke-width':1 }, g);
+    const t = el('text', { x: atRight ? pos.x - 7 : pos.x + 7, y:pos.y + 3.5, 'text-anchor': atRight ? 'end' : 'start', class:'p' + (p.nc ? ' nc' : '') }, g);
+    t.textContent = p.nc ? `${p.n} · NC` : p.n;
+  }
+  m.g = g;
+}
+{ const m = MODS.bat; el('text', { x:1115, y:m.y + m.h + 14, 'text-anchor':'middle', class:'p' }, MODS.bat.g).textContent = '+ tap'; }
+
+// ---------- interaction ----------
+let selected = 'amp';
+const stepsNav = document.getElementById('steps');
+const chips = [];
+const tagHtml = s => STATUS_TAG[s] ? `<span class="tag ${s}">${STATUS_TAG[s]}</span>` : '';
+const mkChip = (id, label, status) => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.type = 'button'; b.dataset.step = id;
+  b.innerHTML = (status ? `<span class="dot ${status}"></span>` : '') + `<span>${label}</span>` + tagHtml(status);
+  b.addEventListener('click', () => select(id, true));
+  stepsNav.appendChild(b); chips.push(b);
+};
+mkChip('all', 'All wires');
+STEPS.forEach((s, i) => mkChip(s.id, `${i + 1}. ${s.name}`, s.status));
+
+const highlight = (fn) => {
+  svg.classList.toggle('dim', !!fn);
+  W.forEach(w => w.g.classList.toggle('on', !!fn && fn(w)));
+  for (const [id, m] of Object.entries(MODS)) m.g.classList.toggle('on', !!fn && (W.some(w => fn(w) && w.mods.includes(id)) || (fn.mod === id)));
+};
+const stepFilter = id => id === 'all' ? null : (w => w.step === id);
+const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
+
+// On a scrolled (not fitted) diagram, bring the selected step's modules into view.
+function panTo(id) {
+  if (canvas.classList.contains('fit') || canvas.scrollWidth <= canvas.clientWidth) return;
+  const mods = Object.values(MODS).filter(m => m.step === id);
+  if (!mods.length) { canvas.scrollTo({ left: (canvas.scrollWidth - canvas.clientWidth) / 2, behavior: 'smooth' }); return; }
+  const lo = Math.min(...mods.map(m => m.x)), hi = Math.max(...mods.map(m => m.x + m.w));
+  const scale = canvas.scrollWidth / 1200;
+  canvas.scrollTo({ left: Math.max(0, ((lo + hi) / 2) * scale - canvas.clientWidth / 2), behavior: 'smooth' });
+}
+
+function select(id, fromUser) {
+  selected = id;
+  chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.step === id)));
+  const chip = chips.find(c => c.dataset.step === id);
+  if (chip && fromUser) chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  highlight(stepFilter(id));
+  renderDetail();
+  panTo(id);
+  try { localStorage.setItem('bmo-step', id); } catch (e) {}
+}
+
+const hoverable = window.matchMedia('(hover: hover)').matches;
+for (const [id, m] of Object.entries(MODS)) {
+  if (hoverable) {
+    const on = () => { const f = w => w.mods.includes(id); f.mod = id; highlight(f); };
+    const off = () => highlight(stepFilter(selected));
+    m.g.addEventListener('mouseenter', on); m.g.addEventListener('mouseleave', off);
+  }
+  const go = () => {
+    select(m.step, true);
+    if (isPhone()) document.getElementById('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  m.g.addEventListener('click', go);
+  m.g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+}
+
+const fitBtn = document.getElementById('fit');
+fitBtn.addEventListener('click', () => {
+  const fit = canvas.classList.toggle('fit');
+  fitBtn.setAttribute('aria-pressed', String(fit));
+  fitBtn.textContent = fit ? 'Actual size' : 'Fit to screen';
+  if (!fit) panTo(selected);
+});
+
+const detail = document.getElementById('detail');
+function renderDetail() {
+  if (selected === 'all') {
+    detail.innerHTML = `<h2>Full build</h2>
+      <ol class="notes">${STEPS.map(s => `<li><strong>${s.name}</strong> <span class="small">· ${s.status === 'done' ? 'done' : s.status === 'next' ? 'next up' : s.status === 'fix' ? 'needs a fix' : 'later'}</span></li>`).join('')}</ol>
+      <p class="small" style="margin:0">Wire one module at a time and run its test before moving on. Each step in the list above has its own wire list.</p>`;
+    return;
+  }
+  const s = STEPS.find(x => x.id === selected);
+  const rows = W.filter(w => w.step === s.id);
+  detail.innerHTML = `<h2>${s.name} ${tagHtml(s.status)}</h2>
+    ${s.finding ? `<div class="card finding">${s.finding}</div>` : ''}
+    ${s.fix ? `<h3>How to fix</h3><ol class="notes">${s.fix.map(n => `<li>${n}</li>`).join('')}</ol>` : ''}
+    ${s.warn ? `<div class="warn${s.status === 'fix' ? ' fix' : ''}">${s.warn}</div>` : ''}
+    ${rows.length ? `<h3>Wires</h3><ul class="wires card">
+      ${rows.map(w => `<li><span class="sw" style="background:${col(w.c)}"></span><span class="from">${w.row[0]}</span><span class="arrow">→</span><span class="to">${w.row[1]}</span><span class="pin">${w.row[2] === '—' ? '' : `pin <b>${w.row[2]}</b>`}</span></li>`).join('')}
+      </ul>` : ''}
+    <h3>Notes</h3><ul class="notes">${s.notes.map(n => `<li>${n}</li>`).join('')}</ul>
+    <h3>Test</h3><div class="cmd">${s.test}</div>
+    ${s.after ? `<p class="small" style="margin:0">${s.after}</p>` : ''}`;
+}
+
+document.getElementById('legend').innerHTML = LEGEND.map(([k, l]) => `<div><span class="sw" style="background:${col(k)}"></span>${l}</div>`).join('');
+
+let start = 'amp';
+try { const v = localStorage.getItem('bmo-step'); if (v && (v === 'all' || STEPS.some(s => s.id === v))) start = v; } catch (e) {}
+select(start, false);
+</script>
+</body>
+</html>

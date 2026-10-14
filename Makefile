@@ -129,25 +129,25 @@ ps-multi:
 # --- Pico ---
 
 pico-port:
-	@$(MAKE) -C firmware port
+	@"$(MAKE)" -C firmware port
 
 pico-ls:
-	@$(MAKE) -C firmware ls
+	@"$(MAKE)" -C firmware ls
 
 pico-monitor:
-	@$(MAKE) -C firmware monitor
+	@"$(MAKE)" -C firmware monitor
 
 pico-run:
-	@$(MAKE) -C firmware run FILE=$(FILE)
+	@"$(MAKE)" -C firmware run FILE=$(FILE)
 
 pico-upload:
-	@$(MAKE) -C firmware upload
+	@"$(MAKE)" -C firmware upload
 
 pico-put:
-	@$(MAKE) -C firmware put SRC=$(SRC) DST=$(DST)
+	@"$(MAKE)" -C firmware put SRC=$(SRC) DST=$(DST)
 
 pico-reset:
-	@$(MAKE) -C firmware reset
+	@"$(MAKE)" -C firmware reset
 
 pico-hard-reset:
-	@$(MAKE) -C firmware hard-reset
+	@"$(MAKE)" -C firmware hard-reset

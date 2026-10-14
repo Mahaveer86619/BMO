@@ -4,7 +4,7 @@ tags:
   - bmo
   - roadmap
   - topics
-last_updated: 2026-08-29
+last_updated: 2026-10-15
 ---
 > This is not a phased roadmap. [[BMO – Full Build Roadmap]] covers the one-time linear hardware build; everything here is the **open-ended software backlog** that starts once that build produces a working loop. Pick topics in whatever order interests you, revisit them repeatedly, and don't treat any of them as "done forever" — this list is meant to be edited as ideas change.
 
@@ -116,3 +116,48 @@ Stated once, meant to be checked against every future idea before it's built: ev
 
 ### E3. Multi-Satellite Expansion *(far future)*
 A second Pico + VC-02 + mic/speaker set, same server, same memory graph, with server-side session/device identity so two physical bodies don't cross-talk in one conversation. Only worth starting once a single unit has been genuinely reliable for a long stretch — this is the one topic that's explicitly gated behind "the rest of this list is boring now," not a matter of picking it up whenever.
+
+---
+
+## Topic Group F — Everyday Assistant
+
+The basics an Alexa does every day, and the bar BMO has to clear before it can replace one. Everything here should work **without an LLM call** for the common phrasings — instant, deterministic, and still working if Ollama is slow or down.
+
+### F1. Timers & Reminders
+Set by voice, stored on the server, fired by a local scheduler that speaks through the Pico when the moment comes.
+
+**Storage — its own, separate from conversation memory.** A dedicated `reminders` schema in the existing Postgres (not mixed into C1's `turns`/`entities` tables), so it can be listed, edited and wiped on its own:
+
+| Column | Meaning |
+|---|---|
+| `id`, `created_at`, `source` | `source` is `fastpath` or `llm`, so mis-parses can be traced |
+| `kind` | `timer` / `reminder` / `alarm` |
+| `label` | what to say ("take the pizza out") |
+| `condition` | JSON, e.g. `{"type":"time_reached","at":"2026-10-15T18:00:00+05:30"}` |
+| `check_every` | how often this reminder's own condition is checked (e.g. `1s` for a timer, `1m` for a reminder, longer for slow conditions) |
+| `next_check_at` | when the scheduler next looks at it |
+| `action` | JSON, e.g. `{"type":"speak","text":"..."}` — later `notify`, `ha_call`, etc. |
+| `recurrence` | optional, `daily 09:00`, `weekdays 07:30`, or a cron expression |
+| `priority` | `normal` / `important` — important ones are the ones BMO volunteers ("you've got two things today…") |
+| `status` | `pending` / `fired` / `snoozed` / `cancelled` / `missed` |
+
+**Scheduler — one local loop, a cron-style check per reminder.** A goroutine in the Go orchestrator wakes every second, selects rows where `status = pending AND next_check_at <= now()`, and for each one evaluates its `condition`:
+
+- **Fulfilled** → run its `action`, then set `status = fired`, or for a recurring one compute the next `condition`/`next_check_at`.
+- **Not yet** → push `next_check_at` forward by that row's `check_every`.
+
+So each reminder carries its own check interval and condition, like its own cron entry, without registering anything with the OS crontab — the database is the only source of truth, and nothing is lost on restart. On boot, anything whose time passed while the server was down is fired late with "I missed this earlier:" if it's under an hour old, otherwise marked `missed` and mentioned at the next interaction. `time_reached` is the only condition type to start with; the JSON shape leaves room for others later (e.g. "when I'm back at my desk", "when the battery is low").
+
+**Firing on the Pico.** `speak` actions go out over `/ws/control` as `{"cmd":"reminder","id":...,"text":...}`; the Pico plays a chime, shows an alert face, then speaks the TTS line. If the Pico is offline, the reminder queues and fires on reconnect (same late-firing rule). "Stop" and "snooze" are natural first A1 hard commands — VC-02 handles them instantly without a server round-trip.
+
+**Setting them — no AI for the common cases.** A rule-based parser in the NLP fast-path, ahead of the model router (C3), turns the usual phrasings straight into a row and confirms immediately:
+
+- "set a timer for 10 minutes" / "timer, 90 seconds"
+- "remind me in 2 hours to call mum"
+- "remind me at 6 pm to take the pizza out" / "…tomorrow at 9 to…"
+- "wake me up at 7" / "every weekday at 7:30, remind me to…"
+- "what are my reminders?" / "how long left on the timer?" / "cancel the pizza reminder"
+
+Duration words, clock times, "tomorrow", weekday names and simple recurrences are a small, testable grammar (`dateparser`-style, but with explicit rules so behaviour is predictable). Only when the parser can't fully resolve the request ("remind me before the match starts") does it fall through to the LLM, which must return the **same JSON shape** — and an LLM-created reminder is always read back for a spoken "yes" before it's saved.
+
+**Depends on:** the Iteration 1 loop (server → Pico control channel, TTS). Nothing in Groups B–E. **Not** part of Iteration 1, but the first topic to build after it if BMO is meant to replace an Alexa.
