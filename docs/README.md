@@ -6,7 +6,7 @@ into a Claude.ai conversation for full context.
 
 ## Setup
 
-- [dev-setup.md](dev-setup.md): getting the server and Pico tooling running on a fresh machine (Windows or Linux)
+- [setup-guide/](setup-guide/README.md): getting a fresh machine ready: tools, server, Pico + VS Code, and the troubleshooting log of problems hit so far. Add to it whenever setup turns up something new.
 
 ## Design (`design/`)
 

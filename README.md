@@ -28,5 +28,5 @@ curl localhost:4040/api/v1/health
 make help             # server + pico-* targets
 ```
 
-Machine setup, including Windows, is covered in [docs/dev-setup.md](docs/dev-setup.md). The firmware
+Machine setup, including Windows, is covered in [docs/setup-guide/](docs/setup-guide/README.md). The firmware
 workflow is in [firmware/README.md](firmware/README.md).
