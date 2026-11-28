@@ -1,6 +1,8 @@
 {
   "venvPath": ".",
   "venv": ".venv",
+  "extraPaths": ["lib", "."],
+  "typeshedPath": ".venv/Lib/site-packages",
   "typeCheckingMode": "basic",
   "reportMissingModuleSource": false
 }

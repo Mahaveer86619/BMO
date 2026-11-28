@@ -6,7 +6,7 @@ into a Claude.ai conversation for full context.
 
 ## Setup
 
-- [dev-setup.md](dev-setup.md): getting the server and Pico tooling running on a fresh machine (Windows or Linux)
+- [setup-guide/](setup-guide/README.md): getting a fresh machine ready: tools, server, Pico + VS Code, and the troubleshooting log of problems hit so far. Add to it whenever setup turns up something new.
 
 ## Design (`design/`)
 
@@ -19,8 +19,15 @@ open `docs/` as an Obsidian vault to follow them, and keep the filenames as they
 | [Hardware](design/Hardware.md) | Components, power planning, pin map, per-module wiring + test steps |
 | [Software](design/Software.md) | Server architecture, AI pipeline, WebSocket protocol, firmware state machine |
 | [BMO – Full Build Roadmap](design/BMO%20–%20Full%20Build%20Roadmap.md) | Stage 1 wiring checklist, Stage 2 connectivity checkpoints, Stage 3 iteration |
-| [BMO – Capability Topics](design/BMO%20–%20Capability%20Topics.md) | Post-Iteration-1 backlog, groups A–E |
+| [BMO – Capability Topics](design/BMO%20–%20Capability%20Topics.md) | Post-Iteration-1 backlog, groups A–F |
 | [Next Phase — Restructure, Ambient Capture, RAG Portal](design/Next%20Phase%20—%20Restructure,%20Ambient%20Capture,%20RAG%20Portal.md) | Queued designs: retroactive-VAD ambient capture, RAG portal |
+
+## Wiring map (`hardware/site/`)
+
+- [hardware/site/index.html](hardware/site/index.html): interactive breadboard map (Pico W pins, rails, per-step wire tables).
+  Served tailnet-only at https://inbound-dabba.tail77aaec.ts.net/bmo by a localhost `python3 -m http.server 8787`
+  user service (`bmo-site.service`) behind `tailscale serve --https=443 --set-path /bmo`. To update it after editing:
+  `scp docs/hardware/site/index.html minipc:bmo-site/index.html` (no restart needed).
 
 ## Bring-up reports (`bringup/`)
 

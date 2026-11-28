@@ -1,0 +1,88 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Pico: Run current file",
+      "type": "process",
+      "command": "mpremote",
+      "args": ["connect", "${config:bmo.picoPort}", "run", "${file}"],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pico: REPL / monitor",
+      "type": "process",
+      "command": "mpremote",
+      "args": ["connect", "${config:bmo.picoPort}", "repl"],
+      "presentation": { "reveal": "always", "panel": "dedicated", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pico: Copy current file to board",
+      "type": "process",
+      "command": "mpremote",
+      "args": ["connect", "${config:bmo.picoPort}", "fs", "cp", "${file}", ":${fileBasename}"],
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pico: Sync lib/ to board",
+      "type": "process",
+      "command": "mpremote",
+      "args": ["connect", "${config:bmo.picoPort}", "fs", "cp", "-r", "lib", ":"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pico: Upload wifi_secrets.py",
+      "type": "process",
+      "command": "mpremote",
+      "args": ["connect", "${config:bmo.picoPort}", "fs", "cp", "wifi_secrets.py", ":wifi_secrets.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pico: List files on board",
+      "type": "process",
+      "command": "mpremote",
+      "args": ["connect", "${config:bmo.picoPort}", "fs", "ls", "-r"],
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pico: Soft reset",
+      "type": "process",
+      "command": "mpremote",
+      "args": ["connect", "${config:bmo.picoPort}", "soft-reset"],
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pico: Hard reset",
+      "type": "process",
+      "command": "mpremote",
+      "args": ["connect", "${config:bmo.picoPort}", "reset"],
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pico: List serial ports",
+      "type": "process",
+      "command": "mpremote",
+      "args": ["connect", "list"],
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pico: Install editor stubs",
+      "type": "shell",
+      "command": "uv venv --allow-existing .venv; uv pip install --python .venv 'micropython-rp2-rpi_pico_w-stubs~=1.29.0'",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    }
+  ]
+}

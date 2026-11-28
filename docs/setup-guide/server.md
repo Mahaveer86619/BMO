@@ -1,4 +1,4 @@
-# Dev setup
+# Server setup
 
 How to get a fresh machine ready to run the BMO server and talk to the Pico. This was first written for the
 Windows 11 desktop (i5-8th gen, 16 GB RAM, no NVIDIA GPU). The same steps work on Linux; the differences are
@@ -52,6 +52,6 @@ Then run `make pico-run FILE=tests/08_server_reachability_test.py` (Checkpoint A
 
 ## Pico tooling
 
-See [firmware/README.md](../firmware/README.md). In short: `mise install` provides `mpremote`. The Makefile
+See [pico-vscode.md](pico-vscode.md). In short: `mise install` provides `mpremote`. The Makefile
 auto-detects the board's USB serial port, and you can override it with `PORT=COM5` (Windows) or
 `PORT=/dev/ttyACM0` (Linux).

@@ -1,0 +1,12 @@
+{
+  "bmo.picoPort": "auto",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.terminal.activateEnvironment": false,
+  "files.exclude": {
+    "**/__pycache__": true,
+    ".venv": true
+  },
+  "[python]": {
+    "editor.tabSize": 4
+  }
+}

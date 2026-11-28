@@ -1,7 +1,8 @@
 # BMO Firmware — Dev Workflow
 
-This is the MicroPython side of BMO, developed with **Zed for editing/saving** and **mpremote (terminal) for
-upload/run/monitor** — no Thonny needed. Thonny and mpremote both talk to the board the same way (MicroPython's
+This is the MicroPython side of BMO, edited in **VS Code** (or Zed) with **mpremote** for upload/run/monitor —
+no Thonny needed. **VS Code setup, tasks and troubleshooting: [docs/setup-guide/pico-vscode.md](../docs/setup-guide/pico-vscode.md)**
+(open this `firmware/` folder in VS Code; Ctrl+Shift+B runs the current file on the board). Thonny and mpremote both talk to the board the same way (MicroPython's
 raw-REPL protocol over USB serial); mpremote is the official CLI-first tool for exactly this workflow and is what
 these scripts wrap.
 
@@ -28,6 +29,7 @@ usually because VC-02's CH340 is plugged in too — run `make port` to list devi
 ```
 firmware/
   tests/       — standalone bring-up scripts, one per Stage 1 hardware checklist item (see docs/design/BMO – Full Build Roadmap.md)
+  tools/       — standalone Git Bash helpers for Windows: pico_check.sh (does the Pico register? blinks the LED if so), usb_watch.sh (logs every USB device plugged in/out)
   lib/         — shared drivers (e.g. sh1106.py) that need to live on the board's flash to be import-able
   main.py      — the real firmware entry point (not written yet — Stage 3 work, see project root notes)
   wifi_secrets.py  — gitignored; holds SSID/password, imported by scripts that need WiFi
@@ -74,20 +76,23 @@ These modules only exist on the board — Zed's Python language server can't res
 ```bash
 cd firmware
 uv venv
-uv pip install micropython-rp2-stubs
+uv pip install "micropython-rp2-rpi_pico_w-stubs~=1.29.0"
 ```
 
-(`uv` comes from the repo's `mise.toml`.)
+(`uv` comes from the repo's `mise.toml`; keep the stub version matching the board's MicroPython.)
 
-Then point Zed's Python LSP at `firmware/.venv` (Zed auto-detects a `.venv` in the project root it's editing, or
-set it explicitly via `pyrightconfig.json` — already added in this directory).
+`pyrightconfig.json` points both Pylance (VS Code) and Zed at `firmware/.venv`, and swaps CPython's stdlib for
+MicroPython's via `typeshedPath`.
 
 ## Test order (matches [[BMO – Full Build Roadmap]] Stage 1)
 
 0. `00_led_blink_test.py` — onboard LED blink, before any wiring: proves MicroPython is running
 1. `01_oled_test.py` — I2C scan + "BMO online" on the display (`01f_oled_test_loop.py` is the continuously-redrawing variant)
+2. `02b_radio_check.py` — scan for Wi-Fi networks and BLE advertisers, no credentials needed: proves both radios work
 2. `02_wifi_test.py` — connect to WiFi, print the assigned IP
-3. `03_i2s_tone_test.py` — 440Hz tone out of the MAX98357 + speaker
+2. `02c_wifi_status_led.py` — onboard LED shows Wi-Fi state: short blink + 1 s pause while connecting, 1 s on/off once connected
+3. `03_i2s_tone_test.py` — three rising beeps (400/800/1600 Hz) out of the MAX98357 + speaker
+3. `03b_amp_loop_wifi_bt.py` — beeps on a loop (handy while probing with a meter) + Wi-Fi + BLE search for a named device
 4. `04_sound_sensor_test.py` — fallback-trigger AO threshold read (deprioritized; the DO pin is dead on this unit)
 5. `05_mic_test.py` — MAX9814 ADC baseline + calibration helper
 6. `06_uart_vc02_test.py` — confirm UART bytes arrive from VC-02 on wake phrase

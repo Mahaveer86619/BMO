@@ -628,6 +628,16 @@ over USB; the persistent `/ws/control` connection makes this removable)
   server, same memory graph, server-side session/device identity so two physical bodies don't cross-talk.
   Explicitly gated behind "the rest of this list is boring now" — not pick-up-anytime like the rest.
 
+**Group F — Everyday Assistant** (the Alexa basics; common phrasings must work with no LLM call)
+- **F1. Timers & reminders** — own `reminders` schema in Postgres, separate from conversation memory.
+  Each row carries a `condition` (start with `time_reached`), its own `check_every` interval, an `action`
+  (`speak` first), optional recurrence and priority. One scheduler goroutine in the orchestrator checks
+  due rows every second, fires fulfilled ones over `/ws/control` (queued if the Pico is offline), and
+  reschedules the rest — DB is the source of truth, nothing lost on restart. A rule-based fast-path
+  parser handles "timer for 10 minutes" / "remind me at 6 to…" / "every weekday at 7:30…" instantly;
+  only unparseable requests go to the LLM, which must emit the same JSON and get a spoken confirm.
+  First topic to build after Iteration 1 if BMO is meant to replace an Alexa.
+
 ---
 
 ## 7. Next-Phase Design (queued, not yet built)
