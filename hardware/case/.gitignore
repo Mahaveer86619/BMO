@@ -1,0 +1,6 @@
+build-*.log
+releases/*/logs/
+*.stl
+*.3mf
+!releases/*/stl/*.stl
+!releases/*/3mf/*.3mf
