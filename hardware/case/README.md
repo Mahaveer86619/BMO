@@ -6,8 +6,8 @@ A two-piece 3D-printable case that encloses every component in the locked BOM
 Source of truth is `bmo_case.scad` — fully parametric. The STLs next to it are generated from it.
 
 ```powershell
-.\build.ps1 -Version v1.1.0                       # checks, then exports STL + 3MF (~10 min)
-.\slice.ps1 -Version v1.1.0 -Machine "..." -Filament "..."   # optional, needs a configured printer
+.\build.ps1 -Version v1.2.0                       # checks, then exports STL + 3MF (~10 min)
+.\slice.ps1 -Version v1.2.0 -Machine "..." -Filament "..."   # optional, needs a configured printer
 openscad bmo_case.scad -D 'part=\"fit\"'          # visual collision check with component blocks
 ```
 
@@ -18,16 +18,17 @@ be ahead of the newest release; `releases/<version>/source/` holds the exact `.s
 was built from. See `CHANGELOG.md` for what changed and why.
 
 ```
-releases/v1.1.0/
+releases/v1.2.0/
   BUILD.md      verification results and print notes for this revision
   source/       frozen .scad
-  stl/          binary STL, one per shell
+  stl/          binary STL, one per part
   3mf/          same geometry, units embedded — preferred for Bambu Studio
   gcode/        sliced output (populated by slice.ps1)
   logs/         raw OpenSCAD render logs
 ```
 
-**Current release: v1.1.0** — 120 × 142 × 62 mm, four 18650s.
+**Current release: v1.2.0** — 150 × 175 × 72 mm, BMO-styled, four 18650s, six printed parts.
+Full placement and retention tables are in **`LAYOUT.md`**.
 
 Use `build.ps1` rather than calling `openscad` by hand on Windows: PowerShell strips bare double
 quotes from native-command arguments, so `-D 'part="front"'` silently leaves `part` at its default
@@ -39,51 +40,66 @@ and writes the exploded assembly view into both files.
 |---|---|---|---|
 | U1 | Raspberry Pi Pico W | 51 × 21 × 1.0 (+USB) | Back shell top right, 4 × M2 standoffs on the 47 × 11.4 hole pattern. Micro-USB aligned to the right-wall cutout so USB reflash works with the case shut. |
 | J1 | 1.3" OLED, SH1106 I2C | 35 × 33, ~5 stack | Front plate, 4 × M2 posts, glass pressed against the inside of the plate behind a 31 × 17.5 bevelled window |
-| J6 | Ai-Thinker VC-02-Kit | 52 × 32, ~12 stack | Back shell, corner clips (no screws — hole pattern varies) |
+| J6 | Ai-Thinker VC-02-Kit | 42.2 × 35.6, ~12 stack | Back shell, press-fit corner clips (no usable hole pattern) |
 | — | VC-02 electret capsule | Ø9.8 × 7 | Front plate, press-fit pocket behind its **own** Ø3.2 port |
-| J3 | MAX9814 mic AGC amp | 26.4 × 15.4 | Front plate right side, rotated 90°, corner clips, capsule meets a **separate** Ø3.2 port |
-| J4 | MAX98357 I2S amp | 20.3 × 17.8 | Back shell, corner clips, under the back vent slots |
-| LS1 | 8 Ω 2 W cavity speaker | Ø40 × 6 | Front plate, retaining ring + 3 clip tabs, behind a hex grille |
-| J2 | Sound sensor (fallback) | 36 × 16 | Front plate, corner clips behind the left grille |
-| J5 | 134N3P USB-C boost/charger | 28 × 18 | Back shell, corner clips, USB-C aligned to the left-wall cutout |
+| J3 | MAX9814 mic AGC amp | 26 × 14 | Front plate right of the screen, rotated 90°, clips, capsule meets a **separate** Ø3.2 port |
+| J4 | MAX98357 I2S amp | 20.3 × 17.8 | Back shell, press-fit clips |
+| LS1 | 8 Ω 2 W cavity speaker | Ø40 × 6 | Front plate, press-fit ring + 3 tabs, behind the Ø34 grille |
+| J2 | Sound sensor (fallback) | 36 × 16 | Front plate, press-fit clips behind the Ø24 grille |
+| J5 | 134N3P USB-C boost/charger | 26 × 18 × 8 | Back shell top left, clips open on the USB-C edge so the board sits 1.5 mm off the wall |
 | BT1–BT4 | 4 × 18650, four single holders in a 2×2 block, all in parallel | 77 × 42 × 42 | Back shell floor, three-sided tray; the closed front plate is the fourth stop |
 | — | Perfboard for the 100 kΩ/100 kΩ divider | 25 × 25 | Back shell centre, corner clips — with spare area for future parts |
 | SW1 | SS12D00 slide switch | 8.2 × 4.2 slot | Right wall, below the Pico — the bottom wall is blocked by the pack across its full width |
 | R1/R2 | 2 × 100 kΩ divider | — | Flying leads, no mount |
 
-Outer size: **120 × 142 × 62 mm**, 2.8 mm walls, 8 mm corner radius, chamfered front and back faces.
-The 62 mm depth is set by the 2×2 cell block (42 mm) plus the front plate; nothing else needs it.
-Split 16 mm (front plate) / 46 mm (body), joined by 4 × M3 × 20 self-tapping screws into 2.5 mm pilots.
-The heads seat ~38 mm down a Ø7 bore, so you need a long PH1 or hex driver bit — check you have one
-before you print.
+Outer size: **150 × 175 × 72 mm**, 3 mm walls, 10 mm corner radius, chamfered front and back faces.
+Interior 144 × 169 × 51 mm — oversized on purpose, so the components whose dimensions are still
+estimates have room to be wrong. Split 18 mm (front plate) / 54 mm (body), joined by 4 × M3 × 20
+self-tapping screws into 2.5 mm pilots. The heads seat deep in a Ø7 bore, so you need a long PH1 or
+hex driver bit — check you have one before you print.
 
 Two separate mic ports are deliberate: `Hardware.md` calls out that the VC-02 capsule needs a clear,
 unshared air path, and that occluding it is a known cause of "recognizes on the Kit, not once installed".
 
 ## The face
 
-BMO-adjacent rather than BMO-literal. Four elements, nothing else:
+BMO-inspired: a wide recessed screen surround (76 × 44) with the OLED centred in it and a mic port
+each side, a D-pad lower left, two round buttons and a triangle lower right, and the speaker and
+sensor grilles along the bottom. Coordinates for every element are in `LAYOUT.md`.
 
-- **A recessed panel, 96 × 40 mm**, spanning most of the plate width. The 1.3" glass is small; the
-  panel carries the width so the face reads as a wide screen instead of a slab with a slot in it.
-- **The window**, 31 × 17.5 mm with a 0.8 mm bevel, centred in the panel. It is wider than the
-  29.42 × 14.7 active area so no pixels are clipped, and narrower than the glass outline so the plate
-  covers the glass rim — **no separate bezel part needed**. `oled_soh` is set to the glass height
-  above the PCB, which presses the glass flat against the inside of the plate: no gap, no light leak.
-- **Two matching Ø34 grilles** low on the face — speaker right, fallback sound sensor left. Same
-  pattern both sides, so the sensor's air path reads as deliberate rather than as a stray hole.
-- **Two Ø3.2 mic ports** flanking the screen on its centreline.
+The screen is held without a clamp: the plate window (31 × 20) is **smaller than the ~33.5 × 23
+glass outline**, so the plate retains the glass from inside, and `oled_soh` equals the glass height
+above the PCB so it presses flat with no gap. The printed bezel then covers the rim from outside and
+sets the visible aperture at 30.5 × 16.5, just over the 29.42 × 14.7 active area.
 
-The cosmetic D-pad is gone. If you want the glass to sit deeper or flusher, `oled_soh` is the single
-parameter that moves it.
+## Press fits
+
+Most of these modules have no usable mounting holes, so only the Pico and the OLED are screwed.
+Everything else is held by printed features, all keyed to one parameter, `press_int` (0.12 mm):
+
+| Method | Parts |
+|---|---|
+| Corner clips | VC-02-Kit, MAX98357, 134N3P, sound sensor, divider perfboard |
+| Pocket | VC-02 electret capsule |
+| Ring + tabs | Speaker |
+| Plug | D-pad, 2 × round button, triangle |
+| Frame | Screen bezel |
+| Captured by walls | Battery block |
+
+**Print the bezel and one button first** — minutes each — and tune `press_int` before committing to
+a shell.
 
 ## Ports
 
-| Port | Wall | For |
-|---|---|---|
-| USB-C | Left, top | **Charging.** 134N3P, reachable with the case closed |
-| Micro-USB | Right, top | Pico reflash — `Hardware.md` insists USB reflash must always work |
-| Slide switch | Right, lower | Power on/off, in the free strip beside the pack |
+| Port | Wall | Opening | For |
+|---|---|---|---|
+| USB-C | Left, upper | 14 × 8 | **Charging.** 134N3P |
+| Micro-USB | Right, upper | 13 × 8 | Pico reflash — `Hardware.md` insists USB reflash must always work |
+| Slide switch | Right, lower | 8.2 × 4.2 | Power on/off, in the free strip beside the pack |
+
+Openings are sized for the **cable plug's overmoulded housing**, not the receptacle, and both boards
+sit close enough to their wall that the plug's metal shell reaches the socket. `check_layout.py`
+enforces both — cutting these to the connector size looks right in the slicer and accepts no cable.
 
 The VC-02's CH340 port is deliberately not exposed: training is a one-time bench step that happens
 before assembly.
@@ -121,18 +137,19 @@ these against your actual hardware and edit the matching variable at the top of 
 - [ ] `vc02_stack_t` — the 42.2 × 35.6 outline is from the official spec, but how far the headers and
       CH340 side stand proud is not published.
 - [ ] `vc_cap_d` / `vc_cap_h` — the bundled capsule is either a Ø9.7 or a Ø6 can.
-- [ ] `pico_usb` / `boost_usbc` — connector shell heights.
 - [ ] `spk_d` / `spk_t`.
-- [ ] `oled_soh` (2.5) sets how far the glass sits behind the window — raise it toward flush once you
-      know your module's glass-above-PCB height.
+- [ ] `oled_soh` (2.5) should equal your module's glass height above the PCB.
+- [ ] `press_int` (0.12) — printer-dependent, not part-dependent. Test with the bezel and a button.
 
 `build.ps1` runs three checks, and all must pass before you slice. It refuses to export if the first
 one fails:
 
 - `tools/check_layout.py` reads the parameters straight out of the `.scad` and checks every mount
   envelope — clip posts and standoffs included, not just the bare PCB — against every other mount, the
-  four corner screw bosses and the walls. This caught the Pico and the VC-02 both colliding with
-  corner bosses in the 4-cell revision, which no amount of staring at the model would have shown.
+  four corner screw bosses and the walls. It also checks that each USB plug can physically reach its
+  socket and fit through its opening. Between them these caught the Pico and the VC-02 colliding with
+  corner bosses, the triangle button crowding its neighbour, and both USB ports being unusable — none
+  of which staring at the model would have shown.
 
 - OpenSCAD's CGAL **volume count must be 2** (the outside plus one solid body).
 - `tools/stl_bodies.py` must report **1 body**. It welds vertices and runs a union-find over the
@@ -152,9 +169,11 @@ before committing to the full print.
 - Material: PLA or PETG. PETG if it sits in sun or near the amp.
 - 0.2 mm layers, 3 perimeters, 20 % infill (35 % if you want the screw bosses stiff).
 - **No supports.** Both halves print on their flat outer face; every overhang is a ≤1.6 mm bridge
-  (clip tabs, speaker tabs) or chamfered.
-- Front shell: face down. Back shell: back down.
-- Estimated ~7–9 h and ~130 g for the pair.
+  (clip tabs, speaker tabs) or chamfered. The plugs are exported cap-down for the same reason.
+- Front shell: face down. Back shell: rotate 180° about X so the flat back is on the bed.
+- Print **two** copies of `bmo_case_btn` — BMO has two round buttons, one STL.
+- Bezel and plugs print well in a contrasting colour; black bezel makes the screen disappear into
+  the panel.
 
 ## Assembly order
 

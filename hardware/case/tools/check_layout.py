@@ -41,6 +41,9 @@ def main(path):
     def rect(name, pos, size, pad):
         return (name, pos[0], pos[1], size[0] / 2 + pad, size[1] / 2 + pad)
 
+    def span(name, x0, x1, cy, hy):
+        return (name, (x0 + x1) / 2, cy, (x1 - x0) / 2, hy)
+
     front = [
         rect("OLED", v["oled_pos"],
              [max(v["oled_pcb"][0], v["oled_hole_dx"] + 2 * STAND),
@@ -50,6 +53,13 @@ def main(path):
              v["mic9814_pcb"][::-1] if v["mic9814_rot"] % 180 else v["mic9814_pcb"], CLIP),
         rect("VC02 capsule", v["vc_cap_pos"], [v["vc_cap_d"] + 4] * 2, 0),
         rect("sound sensor", v["snd_pos"], v["snd_pcb"], CLIP),
+        # press-fit control sockets: the cap sets the visible footprint, which is
+        # what must stay clear of the screen panel and the grilles
+        rect("D-pad", v["dpad_pos"], [v["dpad_span"]] * 2, 0),
+        rect("button A", v["btn_a_pos"], [v["btn_d"]] * 2, 0),
+        rect("button B", v["btn_b_pos"], [v["btn_d"]] * 2, 0),
+        rect("triangle", v["tri_pos"], [v["tri_span"] * 2 / 3**0.5] * 2, 0),
+        rect("screen panel", [0, v["oled_pos"][1]], v["panel"], 0),
     ]
     back = [
         rect("Pico", v["pico_pos"],
@@ -57,7 +67,10 @@ def main(path):
               max(v["pico_pcb"][1], v["pico_hole_dy"] + 2 * STAND)], 0),
         rect("VC-02-Kit", v["vc02_pos"], v["vc02_pcb"], CLIP),
         rect("MAX98357", v["amp_pos"], v["amp_pcb"], CLIP),
-        rect("134N3P", v["boost_pos"], v["boost_pcb"], CLIP),
+        # no clip on the USB-C edge, so that side reaches only to the board edge
+        span("134N3P", v["boost_pos"][0] - v["boost_pcb"][0] / 2,
+             v["boost_pos"][0] + v["boost_pcb"][0] / 2 + CLIP,
+             v["boost_pos"][1], v["boost_pcb"][1] / 2 + CLIP),
         rect("divider pcb", v["div_pos"], v["div_pcb"], CLIP),
         # tray walls are on +Y and both sides only; the case's bottom wall is the fourth
         ("battery tray", v["batt_pos"][0], v["batt_pos"][1] + 3.1,
@@ -65,6 +78,8 @@ def main(path):
     ]
 
     bosses = [(sx * (W / 2 - cr), sy * (H / 2 - cr)) for sx in (-1, 1) for sy in (-1, 1)]
+    # the screen sits inside its surround by design
+    allowed = {frozenset(("OLED", "screen panel"))}
     bad = 0
 
     def report(msg):
@@ -78,7 +93,7 @@ def main(path):
             for b in items[i + 1:]:
                 ox = (a[3] + b[3]) - abs(a[1] - b[1])
                 oy = (a[4] + b[4]) - abs(a[2] - b[2])
-                if ox > 0 and oy > 0:
+                if ox > 0 and oy > 0 and frozenset((a[0], b[0])) not in allowed:
                     report(f"{a[0]} overlaps {b[0]} by {min(ox, oy):.1f} mm")
 
         for a in items:
@@ -95,6 +110,27 @@ def main(path):
                 if math.hypot(dx, dy) < boss_r:
                     report(f"{a[0]} clashes with the screw boss at "
                            f"({bx:.0f}, {by:.0f}) by {boss_r - math.hypot(dx, dy):.1f} mm")
+
+    # A plug only mates if its metal shell spans the wall and the gap behind it.
+    # Shell lengths: micro-USB ~7.0, USB-C ~6.5. Opening must also pass the plug's
+    # overmoulded housing (~11 x 6.5 micro, ~12 x 7 USB-C).
+    print("\n[connectors]")
+    for name, pos, board_w, shell, housing, opening, edge in (
+        ("Pico micro-USB", v["pico_pos"], v["pico_pcb"][0], 7.0, (11.0, 6.5),
+         v["pico_usb"], W / 2),
+        ("134N3P USB-C", v["boost_pos"], v["boost_pcb"][0], 6.5, (12.0, 7.0),
+         v["boost_usbc"], -W / 2),
+    ):
+        board_edge = abs(pos[0]) + board_w / 2
+        reach = (abs(edge) - board_edge)          # outer wall surface to board edge
+        if reach > shell:
+            report(f"{name}: socket sits {reach:.1f} mm behind the outer wall but the "
+                   f"plug shell is only {shell} mm - a cable cannot reach")
+        else:
+            print(f"  ok {name}: {reach:.1f} mm to reach, {shell} mm shell")
+        if opening[0] < housing[0] or opening[1] < housing[1]:
+            report(f"{name}: opening {opening[0]} x {opening[1]} is smaller than the "
+                   f"plug housing {housing[0]} x {housing[1]}")
 
     print("\nOK - no clashes" if not bad else f"\n{bad} problem(s)")
     return 1 if bad else 0

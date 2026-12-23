@@ -17,8 +17,11 @@ $layout = python -I tools\check_layout.py bmo_case.scad 2>&1 | Out-String
 $layout | Write-Host
 if ($LASTEXITCODE -ne 0) { Write-Error "layout check failed; nothing exported"; exit 1 }
 
+$shells = @("front", "back")
+$press  = @("bezel", "dpad", "btn", "tri")
+
 $report = @()
-foreach ($p in @("front", "back")) {
+foreach ($p in ($shells + $press)) {
   foreach ($fmt in @(@("stl", "binstl"), @("3mf", "3mf"))) {
     $out = "$rel\$($fmt[0])\bmo_case_$p.$($fmt[0])"
     & $OpenScad -o $out --export-format $fmt[1] -D "part=\`"$p\`"" bmo_case.scad 2>&1 |
@@ -29,6 +32,7 @@ foreach ($p in @("front", "back")) {
   $bod = python -I tools\stl_bodies.py "$rel\stl\bmo_case_$p.stl" 2>&1 | Select-Object -First 1
   $report += "  [$p] $($vol.Trim())  |  $bod"
 }
+$report += "  (btn is printed twice - BMO has two round buttons)"
 $report | Write-Host
 
 $manifest = @"

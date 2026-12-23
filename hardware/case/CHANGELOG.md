@@ -8,6 +8,37 @@ Versioning: **major** = a change that invalidates a printed shell (outer size, s
 pattern). **minor** = internal layout or mounts move, shells still mate. **patch** = tolerance and
 cosmetic tweaks only.
 
+## v1.2.0 — 2026-12-23
+
+BMO-inspired body, scaled up for working room, and everything that can't take a screw now
+press-fits. Full placement table in `LAYOUT.md`.
+
+- **Case grows to 150 × 175 × 72 mm** (from 120 × 142 × 62). Interior is 144 × 169 × 51 —
+  generous on purpose, so estimated component sizes have somewhere to be wrong.
+- **BMO face**: wide recessed screen surround, D-pad lower left, two round buttons and a
+  triangle lower right, speaker grille and a matching smaller sensor grille along the bottom.
+- **Five press-fit parts** added as separate prints: screen bezel, D-pad, round button (×2),
+  triangle. All plugs are oriented cap-down for printing — cap-up would leave a 12 mm
+  unsupported overhang on the D-pad.
+- **One interference parameter**, `press_int` (0.12 mm), governs every press fit.
+- **Screen retention reworked**: plate window is now *smaller* than the glass outline so the
+  plate retains the glass from inside, and the bezel covers the rim from outside.
+- Layout checker extended to cover the control sockets and the screen surround, with an
+  explicit allowance for the screen nesting inside its surround. It caught the triangle
+  crowding button B.
+- `build.ps1` now exports all six parts.
+- **Wall openings fixed — they accepted no cable.** Both USB openings had been cut to the
+  *receptacle* size (9 × 4 and 10 × 5), which looks correct on screen but is smaller than a
+  cable's overmoulded housing. Worse, both boards sat far enough back that no plug could
+  reach the socket at all: 9.5 mm for the Pico against a 7 mm micro-USB shell, 14 mm for the
+  134N3P against a 6.5 mm USB-C shell. Openings are now 13 × 8 and 14 × 8, centred on the
+  connector, and both boards moved to the wall. `board_clips` gained an `open_x` option so
+  the 134N3P's connector edge can sit 1.5 mm off the wall with no clip in the way.
+- Layout checker gained a connector-reach rule covering plug shell length and housing size.
+  Run it against `releases/v1.2.0/source/` to see it reproduce the four failures.
+
+**Not carried over:** legs and arms. Both straddle the shell split and would need support.
+
 ## v1.1.0 — 2026-12-23
 
 Four-cell power revision and the first verified component dimensions.
